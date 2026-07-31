@@ -1,9 +1,13 @@
 import Groq from "groq-sdk";
 import { RAJAT_SYSTEM_PROMPT, getEmotionAwarePrompt } from "@/lib/systemPrompts";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
+let groq: Groq | null = null;
+function getGroqClient() {
+  if (!groq) {
+    groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+  }
+  return groq;
+}
 
 export async function POST(request: Request) {
   const { messages, emotion } = await request.json();
@@ -21,7 +25,7 @@ export async function POST(request: Request) {
     })),
   ];
 
-  const stream = await groq.chat.completions.create({
+  const stream = await getGroqClient().chat.completions.create({
     model: "llama-3.1-8b-instant",
     messages: chatMessages,
     temperature: 0.8,
